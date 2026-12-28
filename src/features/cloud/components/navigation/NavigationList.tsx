@@ -78,7 +78,7 @@ export function NavigationList({ mode, section, pathname, active, onToggle, onNa
                 desktop
                   ? "absolute z-50 max-h-[calc(100dvh-130px)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.14)]"
                   : "mt-1 mb-2 rounded-xl bg-slate-50 p-1.5",
-                desktop && (mega ? "right-6 top-full w-[min(870px,calc(100vw-48px))] p-4" : "left-0 top-full w-[300px] p-2"),
+                desktop && (mega ? "inset-x-0 top-full p-4" : "left-0 top-full w-[300px] p-2"),
               )}>
               {mega && group.sections ? <>
                 <div className={desktop ? "grid grid-cols-3 gap-3" : "space-y-3"}>

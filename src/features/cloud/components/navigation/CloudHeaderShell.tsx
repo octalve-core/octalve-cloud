@@ -89,7 +89,7 @@ export function CloudHeader() {
       }}
     >
       <AnnouncementStripe />
-      <div className="relative mx-auto flex h-[70px] max-w-[1540px] items-center justify-between gap-1 px-3 sm:gap-3 sm:px-6 lg:px-8 xl:gap-3 xl:px-8 2xl:gap-6 2xl:px-12">
+      <div className="mx-auto flex h-[70px] max-w-[1540px] items-center justify-between gap-1 px-3 sm:gap-3 sm:px-6 lg:px-8 xl:gap-3 xl:px-8 2xl:gap-6 2xl:px-12">
         <div className="shrink-0 [&_img]:!h-7 sm:[&_img]:!h-8" onClick={closeAll}><CloudLogo /></div>
         <nav aria-label="Primary services" className="hidden shrink-0 xl:block">
           <NavigationList mode="desktop" section="primary" {...navProps} />
