@@ -13,9 +13,9 @@ export function HeaderBadge({
     <span
       data-nav-badge={badge.tone}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-md font-bold uppercase leading-none tracking-[0.04em]",
+        "inline-block shrink-0 whitespace-nowrap rounded-[4px] font-bold uppercase tracking-[0.05em]",
         navigationBadgeClasses[badge.tone],
-        compact ? "px-1.5 py-1 text-[9px]" : "px-2 py-1 text-[10px]",
+        compact ? "px-[5px] py-[2px] text-[10px] leading-[10px]" : "px-1.5 py-[2px] text-[10px] leading-3",
       )}
     >
       {badge.label}

@@ -2,11 +2,11 @@ import type { NavigationBadgeTone } from "@/features/cloud/types/navigation";
 
 // One semantic palette for the header and footer; soft icon backgrounds use the same hues.
 export const navigationBadgeClasses: Record<NavigationBadgeTone, string> = {
-  new: "bg-[#F04D23] text-cloud-navy",
-  popular: "bg-octalve-orange text-cloud-navy",
+  new: "bg-[#C63C1B] text-white",
+  popular: "bg-[#B45309] text-white",
   free: "bg-octalve-red text-white",
   ai: "bg-[#651FFF] text-white",
-  secure: "bg-[#16A34A] text-cloud-navy",
+  secure: "bg-[#15803D] text-white",
   support: "bg-cloud-blue text-white",
 };
 

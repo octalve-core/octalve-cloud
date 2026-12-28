@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import octalveCloudIcon from "@/assets/logo/Octalve Cloud Icon.png";
 import { cloudLinks } from "@/features/cloud/data/cloud-links";
-import { navigationBadgeClasses } from "@/features/cloud/data/navigation-palette";
+import { HeaderBadge } from "@/features/cloud/components/navigation/HeaderBadge";
 import type { NavigationBadgeTone } from "@/features/cloud/types/navigation";
 
 const FOOTER_COLORS = {
@@ -167,10 +167,6 @@ const feedback: FooterLinkItem[] = [
   },
 ];
 
-function cn(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
-
 function isExternalLink(href: string) {
   return (
     href.startsWith("http") ||
@@ -180,16 +176,7 @@ function isExternalLink(href: string) {
 }
 
 function FooterMiniLabel({ label }: { label: FooterLabel }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center rounded-md px-1.5 py-1 text-[9px] font-bold uppercase leading-none tracking-[0.03em]",
-        navigationBadgeClasses[label.tone],
-      )}
-    >
-      {label.text}
-    </span>
-  );
+  return <HeaderBadge badge={{ label: label.text, tone: label.tone }} compact />;
 }
 
 function ArrowUpRightIcon() {
@@ -586,7 +573,7 @@ export function CloudFooter() {
             </nav>
             <p style={{ color: FOOTER_COLORS.soft }}>
               Powered by{" "}
-              <span style={{ color: FOOTER_COLORS.accent }}>Octalve Cloud</span>
+              <a href="https://www.octalve.com/" className="text-blue-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">Octalve Holding</a>
             </p>
           </div>
         </div>

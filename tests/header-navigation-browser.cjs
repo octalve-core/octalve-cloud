@@ -20,6 +20,25 @@ const expectedTools = [
       await page.route("https://api.cloud.octalve.com/**", route => route.abort());
       await page.route("https://console.cloud.octalve.com/**", route => route.abort());
       await page.goto(base + "/");
+      const credit = page.locator("footer").getByRole("link", { name: "Octalve Holding", exact: true });
+      assert.equal(await credit.getAttribute("href"), "https://www.octalve.com/");
+      assert.match(await credit.locator("..").textContent(), /Powered by\s+Octalve Holding/);
+      async function verifyBadges(locator) {
+        for (const badge of await locator.all()) {
+          const result = await badge.evaluate(el => {
+            const style = getComputedStyle(el);
+            const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).map(Number).map(v => v / 255)
+              .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+              .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+            const values = [luminance(style.color), luminance(style.backgroundColor)].sort((a, b) => b - a);
+            return { height: el.getBoundingClientRect().height, ratio: (values[0] + 0.05) / (values[1] + 0.05), color: style.color };
+          });
+          assert.ok(result.height > 0 && result.height <= 16, "Compact badge height: " + result.height);
+          assert.ok(result.ratio >= 4.5, "Badge contrast: " + result.ratio);
+          assert.equal(result.color, "rgb(255, 255, 255)");
+        }
+      }
+      await verifyBadges(page.locator("footer [data-nav-badge]:visible"));
       const mobile = width < 1280;
       const mode = mobile ? "mobile" : "desktop";
       const header = page.locator("header").filter({ has: page.getByRole("link", { name: "Octalve Cloud Home" }) }).first();
@@ -46,6 +65,7 @@ const expectedTools = [
         const tag = page.locator('[data-nav-group="' + id + '"]:visible').locator(":scope > button [data-nav-badge], :scope > a [data-nav-badge]");
         assert.equal(await tag.textContent(), badge);
       }
+      await verifyBadges(header.locator("[data-nav-badge]:visible"));
       const free = page.locator('[data-nav-group="tools"]:visible > button [data-nav-badge]');
       assert.equal(await free.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(230, 21, 37)");
       await button("resources").click();
@@ -53,6 +73,7 @@ const expectedTools = [
       assert.equal(await button("resources").getAttribute("aria-expanded"), "true");
       assert.equal(await panel("resources").locator("a").count(), 9);
       await verifyMegaWidth("resources");
+      await verifyBadges(panel("resources").locator("[data-nav-badge]:visible"));
       assert.equal(await panel("resources").locator('a[href="/tools"]').count(), 0);
       await button("tools").click();
       await panel("tools").waitFor({ state: "visible" });
@@ -60,6 +81,7 @@ const expectedTools = [
       const hrefs = await panel("tools").locator("a").evaluateAll(links => links.map(link => link.getAttribute("href").replace(/\/$/, "")));
       assert.deepEqual(hrefs.sort(), expectedTools.slice().sort());
       await verifyMegaWidth("tools");
+      await verifyBadges(panel("tools").locator("[data-nav-badge]:visible"));
       const palette = [];
       for (const tone of ["free", "ai", "secure", "support"]) {
         palette.push(await panel("tools").locator('[data-icon-tone="' + tone + '"]').first().evaluate(el => {
