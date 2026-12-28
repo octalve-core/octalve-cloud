@@ -12,7 +12,7 @@ const expectedTools = [
 (async () => {
   const browser = await chromium.launch({ headless: true });
   try {
-    for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+    for (const width of [320, 390, 768, 1024, 1279, 1280, 1440, 1920, 2048]) {
       const page = await browser.newPage({ viewport: { width, height: 760 } });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
@@ -30,18 +30,30 @@ const expectedTools = [
       }
       const button = id => page.locator("#cloud-" + mode + "-" + id + "-trigger");
       const panel = id => page.locator("#cloud-" + mode + "-" + id + "-links");
+      async function verifyMegaWidth(id) {
+        const rect = await panel(id).boundingBox();
+        const headerRect = await header.boundingBox();
+        assert.ok(rect && headerRect && rect.x >= -1 && rect.x + rect.width <= width + 1, id + " panel exceeds viewport " + width);
+        if (!mobile) {
+          assert.ok(Math.abs(rect.x - headerRect.x) <= 1, id + " must align with left header edge at " + width);
+          assert.ok(Math.abs(rect.x + rect.width - headerRect.x - headerRect.width) <= 1, id + " must align with right header edge at " + width);
+          assert.ok(Math.abs(rect.y - headerRect.y - headerRect.height) <= 1, id + " must sit below header at " + width);
+        } else if (width >= 768) {
+          assert.ok(rect.width >= headerRect.width - 48, id + " tablet accordion must use available width at " + width);
+        }
+      }
       await button("resources").click();
       await panel("resources").waitFor({ state: "visible" });
       assert.equal(await button("resources").getAttribute("aria-expanded"), "true");
       assert.equal(await panel("resources").locator("a").count(), 9);
+      await verifyMegaWidth("resources");
       assert.equal(await panel("resources").locator('a[href="/tools"]').count(), 0);
       await button("tools").click();
       await panel("tools").waitFor({ state: "visible" });
       assert.equal(await panel("resources").isVisible(), false);
       const hrefs = await panel("tools").locator("a").evaluateAll(links => links.map(link => link.getAttribute("href").replace(/\/$/, "")));
       assert.deepEqual(hrefs.sort(), expectedTools.slice().sort());
-      const rect = await panel("tools").boundingBox();
-      assert.ok(rect && rect.x >= -1 && rect.x + rect.width <= width + 1, "tools panel exceeds viewport " + width);
+      await verifyMegaWidth("tools");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "horizontal overflow at " + width);
       await page.keyboard.press("Escape");
       assert.equal(await button("tools").getAttribute("aria-expanded"), "false");
@@ -54,6 +66,7 @@ const expectedTools = [
       await button("hosting").click();
       await panel("hosting").waitFor({ state: "visible" });
       assert.equal(await panel("hosting").locator("a").count(), 3);
+      if (!mobile) assert.ok(Math.abs((await panel("hosting").boundingBox()).width - 300) <= 1, "ordinary dropdown remains compact");
       await button("hosting").click();
       assert.equal(await panel("hosting").isVisible(), false);
       await button("tools").click();
