@@ -15,7 +15,7 @@ const API="https://api.cloud.octalve.com/api/storefront";
 const clean=(v:string)=>v.trim().toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/\/.*$/,"").replace(/[^a-z0-9.-]/g,"");
 type Lookup={domain:string;availability:string;registrar_connected:boolean;checkout_enabled:boolean;
   tld:string|null;currency:string|null;registration_price:string|null;renewal_price:string|null};
-type Tld={tld:string;registration_price:string;renewal_price:string;transfer_price:string};
+type Tld={tld:string;registration_price:string;renewal_price:string;transfer_price:string|null;registration_terms?:Record<string,string>};
 const money=(amount:string,currency="NGN")=>new Intl.NumberFormat("en-NG",{style:"currency",currency,maximumFractionDigits:2}).format(Number(amount));
 
 export async function getDomainSuggestions(request:DomainPricingRequest):Promise<DomainSuggestion[]>{
@@ -46,21 +46,27 @@ export async function getDomainSuggestions(request:DomainPricingRequest):Promise
   return results.filter((item):item is DomainSuggestion=>item!==null);
 }
 
-export async function getLiveDomainPackages(_oldPackages:DomainPackage[]=[]):Promise<DomainPackage[]>{
-  try{
-    const resp=await fetch(`${API}/domains/prices/`,{credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(12000)});
-    if(!resp.ok)return [];
+export async function getPublishedDomainPackages(signal?:AbortSignal):Promise<DomainPackage[]>{
+  {
+    const resp=await fetch(`${API}/domains/prices/`,{credentials:"omit",cache:"no-store",signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
+    if(!resp.ok)throw new Error("Published prices unavailable");
     const data=await resp.json() as {currency:string;registrar_connected:boolean;tlds:Tld[]};
-    if(!Array.isArray(data.tlds)||data.currency!=="NGN")return [];
+    if(!Array.isArray(data.tlds)||data.currency!=="NGN")throw new Error("Invalid published prices");
     return data.tlds.filter(t=>t.tld.startsWith(".")&&Number(t.registration_price)>0)
       .map((t,i)=>({
         id:t.tld,tld:t.tld,title:t.tld,
         description:"Published registration and renewal prices.",
         category:t.tld.endsWith(".ng")?"nigeria" as const:[".online",".rocks",".shop",".cloud",".ai"].includes(t.tld)?"new" as const:i<6?"popular" as const:"business" as const,
         currentPrice:Number(t.registration_price),renewalPrice:Number(t.renewal_price),
+        transferPrice:t.transfer_price===null?undefined:Number(t.transfer_price),registrationTerms:t.registration_terms,
         billingLabel:"/year",badge:data.registrar_connected?"Live rate":"Availability check required",
         ctaLabel:"Search this extension",ctaHref:`/tools/domain-name-search/?tld=${encodeURIComponent(t.tld)}`,
         accent:"blue" as const
       }));
-  }catch{return [];}
+  }
+}
+
+// Compatibility for older callers; never return locally fabricated prices.
+export async function getLiveDomainPackages(_oldPackages:DomainPackage[]=[]):Promise<DomainPackage[]>{
+  try{return await getPublishedDomainPackages();}catch{return [];}
 }
