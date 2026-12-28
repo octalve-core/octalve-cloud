@@ -27,6 +27,8 @@ export type DomainPackage = {
   oldPrice?: number;
   currentPrice: number;
   renewalPrice?: number;
+  transferPrice?: number;
+  registrationTerms?: Record<string,string>;
   billingLabel: string;
   badge?: string;
   ctaLabel?: string;
