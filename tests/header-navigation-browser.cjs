@@ -42,6 +42,12 @@ const expectedTools = [
           assert.ok(rect.width >= headerRect.width - 48, id + " tablet accordion must use available width at " + width);
         }
       }
+      for (const [id, badge] of Object.entries({ hosting: "POPULAR", domains: "NEW", servers: "POWER", email: "NEW", resources: "HELP", tools: "FREE" })) {
+        const tag = page.locator('[data-nav-group="' + id + '"]:visible').locator(":scope > button [data-nav-badge], :scope > a [data-nav-badge]");
+        assert.equal(await tag.textContent(), badge);
+      }
+      const free = page.locator('[data-nav-group="tools"]:visible > button [data-nav-badge]');
+      assert.equal(await free.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(230, 21, 37)");
       await button("resources").click();
       await panel("resources").waitFor({ state: "visible" });
       assert.equal(await button("resources").getAttribute("aria-expanded"), "true");
@@ -54,6 +60,15 @@ const expectedTools = [
       const hrefs = await panel("tools").locator("a").evaluateAll(links => links.map(link => link.getAttribute("href").replace(/\/$/, "")));
       assert.deepEqual(hrefs.sort(), expectedTools.slice().sort());
       await verifyMegaWidth("tools");
+      const palette = [];
+      for (const tone of ["free", "ai", "secure", "support"]) {
+        palette.push(await panel("tools").locator('[data-icon-tone="' + tone + '"]').first().evaluate(el => {
+          const style = getComputedStyle(el);
+          return [style.backgroundColor, style.color];
+        }));
+      }
+      assert.equal(new Set(palette.map(pair => pair[0])).size, 4);
+      assert.equal(new Set(palette.map(pair => pair[1])).size, 4);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "horizontal overflow at " + width);
       await page.keyboard.press("Escape");
       assert.equal(await button("tools").getAttribute("aria-expanded"), "false");
@@ -77,10 +92,13 @@ const expectedTools = [
       await button("tools").click();
       assert.equal(await panel("tools").locator('a[href^="/tools/cookie-policy-generator"]').getAttribute("aria-current"), "page");
       await page.keyboard.press("Escape");
-      const search = page.locator("#header-search-" + mode);
-      await search.fill("cookie policy");
-      await page.locator("#header-search-" + mode + "-results").locator('a[href^="/tools/cookie-policy-generator"]').waitFor();
-      await search.press("Escape");
+      assert.equal(await page.locator("#header-search-desktop").count(), 0);
+      if (mobile) {
+        const search = page.locator("#header-search-mobile");
+        await search.fill("cookie policy");
+        await page.locator("#header-search-mobile-results").locator('a[href^="/tools/cookie-policy-generator"]').waitFor();
+        await search.press("Escape");
+      }
       assert.equal(await header.getByRole("link", { name: "Octalve Cloud Home" }).count(), 1);
       await header.getByRole("button", { name: /Open cart/ }).waitFor();
       await header.getByRole("link", { name: "Sign In", exact: true }).waitFor();

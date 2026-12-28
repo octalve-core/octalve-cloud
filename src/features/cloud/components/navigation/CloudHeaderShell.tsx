@@ -91,14 +91,8 @@ export function CloudHeader() {
       <AnnouncementStripe />
       <div className="mx-auto flex h-[70px] max-w-[1540px] items-center justify-between gap-1 px-3 sm:gap-3 sm:px-6 lg:px-8 xl:gap-3 xl:px-8 2xl:gap-6 2xl:px-12">
         <div className="shrink-0 [&_img]:!h-7 sm:[&_img]:!h-8" onClick={closeAll}><CloudLogo /></div>
-        <nav aria-label="Primary services" className="hidden shrink-0 xl:block">
-          <NavigationList mode="desktop" section="primary" {...navProps} />
-        </nav>
-        <div className="hidden min-w-[90px] max-w-[300px] flex-1 xl:block">
-          <HeaderSearch mode="desktop" open={searchOpen && !mobileOpen} onOpenChange={toggleSearch} onNavigate={closeAll} />
-        </div>
-        <nav aria-label="Additional services" className="hidden shrink-0 xl:block">
-          <NavigationList mode="desktop" section="secondary" {...navProps} />
+        <nav aria-label="Primary navigation" className="hidden min-w-0 flex-1 xl:block">
+          <NavigationList mode="desktop" {...navProps} />
         </nav>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2 xl:gap-4" onPointerDown={() => { setActive(null); setSearchOpen(false); }}>
           <Link href="/support" aria-label="Customer support" title="Customer support" onClick={closeAll}
