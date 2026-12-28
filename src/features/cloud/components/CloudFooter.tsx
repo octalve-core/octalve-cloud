@@ -7,6 +7,8 @@ import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 import octalveCloudIcon from "@/assets/logo/Octalve Cloud Icon.png";
 import { cloudLinks } from "@/features/cloud/data/cloud-links";
+import { navigationBadgeClasses } from "@/features/cloud/data/navigation-palette";
+import type { NavigationBadgeTone } from "@/features/cloud/types/navigation";
 
 const FOOTER_COLORS = {
   bg: "#000A16",
@@ -19,7 +21,7 @@ const FOOTER_COLORS = {
   iconText: "#FFFFFF",
 };
 
-type FooterLabelTone = "new" | "free" | "ai" | "secure" | "popular" | "support";
+type FooterLabelTone = NavigationBadgeTone;
 
 type FooterLabel = {
   text: string;
@@ -32,14 +34,6 @@ type FooterLinkItem = {
   labels?: FooterLabel[];
 };
 
-const footerLabelClasses: Record<FooterLabelTone, string> = {
-  new: "bg-[#F04D23] text-white",
-  free: "bg-[#2369B3] text-white",
-  ai: "bg-[#651FFF] text-white",
-  secure: "bg-[#16A34A] text-white",
-  popular: "bg-[#FC7E24] text-white",
-  support: "bg-[#0064E0] text-white",
-};
 
 const services: FooterLinkItem[] = [
   {
@@ -190,7 +184,7 @@ function FooterMiniLabel({ label }: { label: FooterLabel }) {
     <span
       className={cn(
         "inline-flex shrink-0 items-center rounded-md px-1.5 py-1 text-[9px] font-bold uppercase leading-none tracking-[0.03em]",
-        footerLabelClasses[label.tone],
+        navigationBadgeClasses[label.tone],
       )}
     >
       {label.text}

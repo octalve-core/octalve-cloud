@@ -7,7 +7,8 @@ export type NavigationBadgeTone =
   | "popular"
   | "free"
   | "ai"
-  | "secure";
+  | "secure"
+  | "support";
 
 export type NavigationBadge = Readonly<{
   label: string;
