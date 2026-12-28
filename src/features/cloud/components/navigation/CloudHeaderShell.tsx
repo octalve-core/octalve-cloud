@@ -58,7 +58,7 @@ export function CloudHeader() {
     function outside(event: PointerEvent) {
       if (!(event.target instanceof Node) || !headerRef.current?.contains(event.target)) close();
     }
-    const media = window.matchMedia("(min-width: 1024px)");
+    const media = window.matchMedia("(min-width: 1280px)");
     document.addEventListener("pointerdown", outside);
     media.addEventListener("change", close);
     return () => {
@@ -89,34 +89,34 @@ export function CloudHeader() {
       }}
     >
       <AnnouncementStripe />
-      <div className="mx-auto flex h-[70px] max-w-[1540px] items-center justify-between gap-1 px-3 sm:gap-3 sm:px-6 lg:px-8 xl:gap-6 xl:px-12">
+      <div className="relative mx-auto flex h-[70px] max-w-[1540px] items-center justify-between gap-1 px-3 sm:gap-3 sm:px-6 lg:px-8 xl:gap-3 xl:px-8 2xl:gap-6 2xl:px-12">
         <div className="shrink-0 [&_img]:!h-7 sm:[&_img]:!h-8" onClick={closeAll}><CloudLogo /></div>
-        <nav aria-label="Primary services" className="hidden shrink-0 lg:block">
+        <nav aria-label="Primary services" className="hidden shrink-0 xl:block">
           <NavigationList mode="desktop" section="primary" {...navProps} />
         </nav>
-        <div className="hidden min-w-[120px] max-w-[300px] flex-1 lg:block">
+        <div className="hidden min-w-[90px] max-w-[300px] flex-1 xl:block">
           <HeaderSearch mode="desktop" open={searchOpen && !mobileOpen} onOpenChange={toggleSearch} onNavigate={closeAll} />
         </div>
-        <nav aria-label="Additional services" className="hidden shrink-0 lg:block">
+        <nav aria-label="Additional services" className="hidden shrink-0 xl:block">
           <NavigationList mode="desktop" section="secondary" {...navProps} />
         </nav>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2 xl:gap-4">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2 xl:gap-4" onPointerDown={() => { setActive(null); setSearchOpen(false); }}>
           <Link href="/support" aria-label="Customer support" title="Customer support" onClick={closeAll}
             className={`hidden min-[360px]:inline-flex h-11 w-11 items-center justify-center rounded-lg text-cloud-navy hover:bg-cloud-mist ${focusStyle}`}>
             <Headset size={20} strokeWidth={1.6} aria-hidden="true" />
           </Link>
           <ShoppingTrigger/>
-          <div className="hidden items-center gap-2 lg:flex"><AccountActions onNavigate={closeAll} /></div>
+          <div className="hidden items-center gap-2 xl:flex"><AccountActions onNavigate={closeAll} /></div>
           <button ref={mobileTrigger} type="button" aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={mobileOpen} aria-controls="cloud-mobile-navigation"
             onClick={() => { setActive(null); setSearchOpen(false); setMobileOpen(!mobileOpen); }}
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-lg text-cloud-navy hover:bg-cloud-mist lg:hidden ${focusStyle}`}>
+            className={`inline-flex h-11 w-11 items-center justify-center rounded-lg text-cloud-navy hover:bg-cloud-mist xl:hidden ${focusStyle}`}>
             {mobileOpen ? <X aria-hidden="true" size={24} /> : <Menu aria-hidden="true" size={24} />}
           </button>
         </div>
       </div>
       <nav id="cloud-mobile-navigation" aria-label="Mobile navigation" hidden={!mobileOpen}
-        className="max-h-[calc(100dvh-102px)] overflow-y-auto overscroll-contain rounded-b-2xl border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+        className="max-h-[calc(100dvh-102px)] overflow-y-auto overscroll-contain rounded-b-2xl border-t border-slate-200 bg-white px-4 py-4 xl:hidden">
         {mobileOpen && <>
           <div className="mb-3"><HeaderSearch mode="mobile" open={searchOpen} onOpenChange={toggleSearch} onNavigate={closeAll} /></div>
           <NavigationList mode="mobile" {...navProps} />
@@ -131,3 +131,4 @@ export function CloudHeader() {
     </header>
   );
 }
+

@@ -1,0 +1,79 @@
+"use strict";
+const assert = require("node:assert/strict");
+const { chromium } = require(process.env.COMMERCE_PLAYWRIGHT_PATH || "playwright");
+const base = process.env.COMMERCE_BROWSER_BASE || "http://127.0.0.1:4173";
+const expectedTools = [
+  "domain-name-search", "bulk-domain-search", "ai-domain-name-generator", "whois-lookup",
+  "domain-expiry-checker", "compare-domain-sellers", "dns-lookup", "ssl-checker",
+  "email-health-check", "redirect-checker", "website-speed-test", "malware-scan",
+  "privacy-policy-generator", "terms-of-service-generator", "cookie-policy-generator",
+].map(slug => "/tools/" + slug).concat("/tools");
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    for (const width of [320, 390, 768, 1024, 1280, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 760 } });
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      // Do not contact production commerce endpoints during navigation testing.
+      await page.route("https://api.cloud.octalve.com/**", route => route.abort());
+      await page.route("https://console.cloud.octalve.com/**", route => route.abort());
+      await page.goto(base + "/");
+      const mobile = width < 1280;
+      const mode = mobile ? "mobile" : "desktop";
+      const header = page.locator("header").filter({ has: page.getByRole("link", { name: "Octalve Cloud Home" }) }).first();
+      const openMobile = header.getByRole("button", { name: "Open navigation" });
+      if (mobile) {
+        await openMobile.click();
+        await page.locator("#cloud-mobile-navigation").waitFor({ state: "visible" });
+      }
+      const button = id => page.locator("#cloud-" + mode + "-" + id + "-trigger");
+      const panel = id => page.locator("#cloud-" + mode + "-" + id + "-links");
+      await button("resources").click();
+      await panel("resources").waitFor({ state: "visible" });
+      assert.equal(await button("resources").getAttribute("aria-expanded"), "true");
+      assert.equal(await panel("resources").locator("a").count(), 9);
+      assert.equal(await panel("resources").locator('a[href="/tools"]').count(), 0);
+      await button("tools").click();
+      await panel("tools").waitFor({ state: "visible" });
+      assert.equal(await panel("resources").isVisible(), false);
+      const hrefs = await panel("tools").locator("a").evaluateAll(links => links.map(link => link.getAttribute("href").replace(/\/$/, "")));
+      assert.deepEqual(hrefs.sort(), expectedTools.slice().sort());
+      const rect = await panel("tools").boundingBox();
+      assert.ok(rect && rect.x >= -1 && rect.x + rect.width <= width + 1, "tools panel exceeds viewport " + width);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "horizontal overflow at " + width);
+      await page.keyboard.press("Escape");
+      assert.equal(await button("tools").getAttribute("aria-expanded"), "false");
+      assert.equal(await button("tools").evaluate(el => el === document.activeElement), true);
+      await button("tools").press("Enter");
+      await panel("tools").waitFor({ state: "visible" });
+      await page.keyboard.press("Tab");
+      assert.ok(await panel("tools").evaluate(el => el.contains(document.activeElement)), "Tab should reach the first tool link");
+      await page.keyboard.press("Escape");
+      await button("hosting").click();
+      await panel("hosting").waitFor({ state: "visible" });
+      assert.equal(await panel("hosting").locator("a").count(), 3);
+      await button("hosting").click();
+      assert.equal(await panel("hosting").isVisible(), false);
+      await button("tools").click();
+      await panel("tools").locator('a[href="/tools/cookie-policy-generator"]').click();
+      await page.waitForURL("**/tools/cookie-policy-generator/");
+      assert.equal(await panel("tools").isVisible(), false);
+      if (mobile) await openMobile.click();
+      await button("tools").click();
+      assert.equal(await panel("tools").locator('a[href="/tools/cookie-policy-generator"]').getAttribute("aria-current"), "page");
+      await page.keyboard.press("Escape");
+      const search = page.locator("#header-search-" + mode);
+      await search.fill("cookie policy");
+      await page.locator("#header-search-" + mode + "-results").locator('a[href="/tools/cookie-policy-generator"]').waitFor();
+      await search.press("Escape");
+      assert.equal(await header.getByRole("link", { name: "Octalve Cloud Home" }).count(), 1);
+      await header.getByRole("button", { name: /Open cart/ }).waitFor();
+      await header.getByRole("link", { name: "Sign In", exact: true }).waitFor();
+      assert.deepEqual(errors, []);
+      console.log("Header navigation passed at " + width + "px");
+      await page.close();
+    }
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });

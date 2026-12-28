@@ -5,14 +5,7 @@ import { Search } from "lucide-react";
 import { useRef, useState } from "react";
 import { headerGroups } from "@/features/cloud/data/header-groups";
 
-const searchable = [
-  ...headerGroups.flatMap(group => group.links.filter(link => link.href.startsWith("/"))),
-  { label: "AI Domain Name Generator", href: "/tools/ai-domain-name-generator" },
-  { label: "Compare Domain Sellers", href: "/tools/compare-domain-sellers" },
-  { label: "Malware & Hack Checker", href: "/tools/malware-scan" },
-  { label: "Privacy Policy Generator", href: "/tools/privacy-policy-generator" },
-  { label: "Terms of Service Generator", href: "/tools/terms-of-service-generator" },
-];
+const searchable = headerGroups.flatMap(group => group.links.filter(link => link.href.startsWith("/")));
 
 export function HeaderSearch({ mode, open, onOpenChange, onNavigate }: {
   mode: "desktop" | "mobile";
@@ -59,3 +52,4 @@ export function HeaderSearch({ mode, open, onOpenChange, onNavigate }: {
     </div>
   );
 }
+

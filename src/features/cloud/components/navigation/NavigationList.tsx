@@ -1,9 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
-import { headerGroups } from "@/features/cloud/data/header-groups";
-import { cn, isRouteActive } from "./cn";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight } from "lucide-react";
+import { headerGroups, type HeaderLink } from "@/features/cloud/data/header-groups";
+import { cn } from "./cn";
+
+const focus = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cloud-blue";
+const normalize = (path: string) => path.replace(/\/$/, "") || "/";
+const isCurrent = (pathname: string, href: string) => href.startsWith("/") && normalize(pathname) === normalize(href);
+
+function MenuEntry({ link, pathname, onNavigate }: { link: HeaderLink; pathname: string; onNavigate: () => void }) {
+  const selected = isCurrent(pathname, link.href);
+  const external = !link.href.startsWith("/");
+  const Icon = link.icon;
+  const classes = cn(
+    "group flex min-h-[58px] items-start gap-2.5 rounded-lg border border-transparent px-2 py-2 transition-colors hover:border-slate-200 hover:bg-slate-50",
+    focus, selected && "border-blue-200 bg-cloud-mist",
+  );
+  const content = <>
+    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cloud-mist text-cloud-blue group-hover:bg-blue-100" aria-hidden="true">
+      <Icon size={17} strokeWidth={1.75} />
+    </span>
+    <span className="min-w-0 flex-1">
+      <span className={cn("block text-[13px] font-semibold leading-[1.35] text-cloud-navy group-hover:text-cloud-blue", selected && "text-cloud-blue")}>{link.label}</span>
+      <span className="mt-0.5 block text-xs leading-[1.4] text-slate-600">{link.description}</span>
+    </span>
+    {external && <ArrowUpRight size={13} className="mt-1 shrink-0 text-slate-500" aria-hidden="true" />}
+  </>;
+  return external
+    ? <a href={link.href} onClick={onNavigate} className={classes}>{content}</a>
+    : <Link href={link.href} onClick={onNavigate} aria-current={selected ? "page" : undefined} className={classes}>{content}</Link>;
+}
 
 export function NavigationList({ mode, section, pathname, active, onToggle, onNavigate }: {
   mode: "desktop" | "mobile";
@@ -14,34 +41,65 @@ export function NavigationList({ mode, section, pathname, active, onToggle, onNa
   onNavigate: () => void;
 }) {
   const desktop = mode === "desktop";
+  const triggerStyle = cn(
+    "flex min-h-11 items-center gap-1 rounded-lg font-medium text-cloud-navy hover:bg-cloud-mist hover:text-cloud-blue transition-colors",
+    focus,
+    desktop ? "whitespace-nowrap px-1.5 text-[13px] 2xl:px-3 2xl:text-sm" : "w-full justify-between px-3 py-3 text-sm",
+  );
   return (
-    <ul className={desktop ? "flex items-center gap-0.5" : "divide-y divide-slate-200"}>
-      {headerGroups.filter(group => !section || (section === "primary" ? ["hosting", "domains", "servers"].includes(group.id) : ["email", "resources"].includes(group.id))).map(group => {
+    <ul className={desktop ? "flex items-center gap-0.5" : "space-y-1 rounded-xl border border-slate-200 p-1.5"}>
+      {headerGroups.filter(group => !section || (section === "primary" ? ["hosting", "domains", "servers"].includes(group.id) : ["email", "resources", "tools"].includes(group.id))).map(group => {
         const open = active === group.id;
-        const current = group.links.some(link => isRouteActive(pathname, link.href));
+        const current = group.links.some(link => isCurrent(pathname, link.href));
         const id = `cloud-${mode}-${group.id}`;
+        if (group.layout === "link") {
+          const link = group.links[0];
+          return <li key={group.id}>
+            <Link href={link.href} onClick={onNavigate} aria-current={current ? "page" : undefined}
+              className={cn(triggerStyle, current && "bg-cloud-mist text-cloud-blue")}>
+              {group.label}{!desktop && <ChevronRight size={16} aria-hidden="true" />}
+            </Link>
+          </li>;
+        }
+        const mega = group.layout === "mega";
         return (
-          <li key={group.id} className="relative">
+          <li key={group.id} className={desktop && !mega ? "relative" : undefined}
+            onBlur={(event) => {
+              if (desktop && open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) onToggle(null);
+            }}>
             <button id={id + "-trigger"} type="button" aria-expanded={open} aria-controls={id + "-links"}
               onClick={() => onToggle(open ? null : group.id)}
-              className={cn("flex min-h-11 items-center gap-1 rounded-lg font-normal text-cloud-navy hover:bg-cloud-mist hover:text-cloud-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloud-blue", desktop ? "whitespace-nowrap px-1.5 text-[13px] xl:px-3 xl:text-sm" : "w-full justify-between px-3 py-3 text-base", (open || current) && "text-cloud-blue")}>
+              className={cn(triggerStyle, (open || current) && "bg-cloud-mist text-cloud-blue")}>
               {group.label}
-              <ChevronRight size={13} aria-hidden="true" className={cn(open && "rotate-90")} />
+              <ChevronDown size={15} aria-hidden="true" className={cn("shrink-0 transition-transform motion-reduce:transition-none", open && "rotate-180")} />
             </button>
-            <ul id={id + "-links"} hidden={!open}
-              className={cn(desktop ? "absolute top-full z-50 mt-2 w-64 max-h-[calc(100dvh-84px)] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-soft" : "mb-2 rounded-lg bg-cloud-mist p-2", desktop && (group.id === "resources" ? "right-0" : "left-0"))}>
-              {group.links.map(link => {
-                const selected = isRouteActive(pathname, link.href);
-                const style = cn("block rounded-md px-3 py-2.5 text-sm font-medium text-cloud-navy hover:bg-cloud-soft hover:text-cloud-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cloud-blue", selected && "text-cloud-blue");
-                return (
-                  <li key={link.href}>
-                    {link.href.startsWith("/") ?
-                      <Link href={link.href} aria-current={selected ? "page" : undefined} onClick={onNavigate} className={style}>{link.label}</Link> :
-                      <a href={link.href} onClick={onNavigate} className={style}>{link.label}</a>}
-                  </li>
-                );
-              })}
-            </ul>
+            <div id={id + "-links"} hidden={!open} aria-labelledby={id + "-trigger"}
+              className={cn(
+                desktop
+                  ? "absolute z-50 max-h-[calc(100dvh-130px)] overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white shadow-[0_18px_50px_rgba(15,23,42,0.14)]"
+                  : "mt-1 mb-2 rounded-xl bg-slate-50 p-1.5",
+                desktop && (mega ? "right-6 top-full w-[min(870px,calc(100vw-48px))] p-4" : "left-0 top-full w-[300px] p-2"),
+              )}>
+              {mega && group.sections ? <>
+                <div className={desktop ? "grid grid-cols-3 gap-3" : "space-y-3"}>
+                  {group.sections.map((category, index) => (
+                    <section key={category.label} aria-labelledby={id + "-section-" + index}
+                      className={cn("min-w-0", desktop && index > 0 && "border-l border-slate-100 pl-3")}>
+                      <h2 id={id + "-section-" + index} className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{category.label}</h2>
+                      <ul className="space-y-0.5">
+                        {category.links.map(link => <li key={link.href}><MenuEntry link={link} pathname={pathname} onNavigate={onNavigate} /></li>)}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+                {group.overview && <Link href={group.overview.href} onClick={onNavigate} aria-current={isCurrent(pathname, group.overview.href) ? "page" : undefined}
+                  className={cn("mt-3 flex min-h-11 items-center justify-between gap-3 rounded-lg bg-cloud-mist px-3 py-2 text-sm font-semibold text-cloud-blue hover:bg-blue-100", focus)}>
+                  {group.overview.label}<ArrowRight size={16} aria-hidden="true" />
+                </Link>}
+              </> : <ul className="space-y-0.5">
+                {group.links.map(link => <li key={link.href}><MenuEntry link={link} pathname={pathname} onNavigate={onNavigate} /></li>)}
+              </ul>}
+            </div>
           </li>
         );
       })}
