@@ -1,7 +1,8 @@
 "use client";
 
+import {CloudLoader} from "@/features/cloud/commerce/CloudLoader";
 import Link from "next/link";
-import { Search, Loader2 } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getDomainSuggestions, type DomainSuggestion } from "@/lib/domain-pricing-adapter";
 import { prepareHeroDomainQuery } from "@/lib/hero-domain-query";
@@ -104,7 +105,7 @@ export function HeroDomainSearch() {
         </div>
         <button type="submit" disabled={status === "loading"}
           className="flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#2269DE] px-8 text-base font-medium text-white hover:bg-cloud-blueDark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-400 disabled:opacity-70 sm:w-auto sm:min-w-36 sm:min-h-14">
-          {status === "loading" ? <><Loader2 size={18} className="motion-safe:animate-spin" aria-hidden="true" />Searching</> : "Search"}
+          {status === "loading" ? <><CloudLoader size={20} contrast/>Searching</> : "Search"}
         </button>
       </form>
       <p className="mt-4 text-center text-sm text-zinc-400">Search popular extensions or <Link href="/domains" className="underline underline-offset-4 hover:text-white">explore domain pricing</Link>.</p>
