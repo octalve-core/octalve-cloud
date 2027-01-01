@@ -1,4 +1,5 @@
 "use client";
+import {CloudLoader} from "./CloudLoader";
 import {useRouter} from "next/navigation";
 import {createContext,useCallback,useContext,useEffect,useRef,useState,type ReactNode} from "react";
 import {CartDrawer,CartReview,CartTrigger,CommerceCheckoutFrame,CommercePanel,CommerceNotice,CommerceRecommendations,CommerceProductCard,CartDomainSearchPanel,draftCartAmounts,secondary,primary} from "./CommerceUI";
@@ -251,7 +252,7 @@ export function ShoppingTrigger(){
 
 export function ShoppingReview(){
   const shopping=useShopping();
-  if(!shopping?.available)return <CommerceCheckoutFrame stage={0} title="Review your shopping cart" back={()=>window.location.assign("/")} backLabel="Continue shopping"><CommercePanel><p role="status" className="text-sm text-slate-600">{shopping?.loading?"Connecting to your shopping cart…":"We could not connect to the shopping service. Your selections have not been replaced."}</p>{!shopping?.loading&&<button type="button" className={secondary+" mt-4"} onClick={()=>shopping?.retry()}>Retry connection</button>}</CommercePanel></CommerceCheckoutFrame>;
+  if(!shopping?.available)return <CommerceCheckoutFrame stage={0} title="Review your shopping cart" back={()=>window.location.assign("/")} backLabel="Continue shopping"><CommercePanel><p role="status" className="flex items-center gap-2 text-sm text-slate-600">{shopping?.loading&&<CloudLoader size={20}/>}{shopping?.loading?"Connecting to your shopping cart…":"We could not connect to the shopping service. Your selections have not been replaced."}</p>{!shopping?.loading&&<button type="button" className={secondary+" mt-4"} onClick={()=>shopping?.retry()}>Retry connection</button>}</CommercePanel></CommerceCheckoutFrame>;
   return <CartReview cart={shopping.view} actions={shopping.actions} recommendations={shopping.view.lines.length>0&&<CartRecommendations shopping={shopping}/>}><CartDomainSearchPanel empty={!shopping.view.busy&&shopping.view.lines.length===0}><DomainSearchWorkspace embedded/></CartDomainSearchPanel></CartReview>;
 
 }

@@ -1,7 +1,8 @@
 "use client";
+import {CloudLoader} from "@/features/cloud/commerce/CloudLoader";
 import { useEffect,useRef,useState } from "react";
 import Link from "next/link";
-import { ArrowUp, Search, History, Loader2, ShoppingCart } from "lucide-react";
+import { ArrowUp, Search, History, ShoppingCart } from "lucide-react";
 import { lookupRegistry,normalizeLookup,type RegistryResult } from "@/lib/registry-rdap";
 import { getDomainSuggestions,type DomainSuggestion } from "@/lib/domain-pricing-adapter";
 import { buildDomainRegistrationHref } from "@/lib/console-commerce-links";
@@ -32,7 +33,7 @@ export function ToolPanel(){
  <form onSubmit={e=>{e.preventDefault();void lookup(input)}} className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-white/15 bg-[#181818] p-3 focus-within:border-orange-400">
  <label htmlFor="whois-domain" className="sr-only">Full domain name</label><Search size={20} className="ml-2 shrink-0 text-zinc-400" aria-hidden="true"/>
  <input id="whois-domain" value={input} onChange={e=>setInput(e.target.value)} placeholder="Enter a domain name…" autoCapitalize="none" spellCheck={false} maxLength={253} className="min-w-0 flex-1 border-0 bg-transparent p-2 text-base text-white outline-none focus:ring-0"/>
- <button type="submit" disabled={busy} aria-label="Look up domain" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-orange-500 text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 disabled:opacity-60">{busy?<Loader2 size={20} className="motion-safe:animate-spin"/>:<ArrowUp size={20}/>}</button>
+ <button type="submit" disabled={busy} aria-label="Look up domain" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-orange-500 text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 disabled:opacity-60">{busy?<CloudLoader size={20} contrast/>:<ArrowUp size={20}/>}</button>
  </form>
  <nav aria-label="Domain tools" className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2 text-sm"><Link href="/tools/domain-name-search" className="rounded-lg px-3 py-2 text-blue-300 hover:bg-white/10">Search</Link><Link href="/domains" className="rounded-lg px-3 py-2 text-green-300 hover:bg-white/10">Extensions & pricing</Link><Link href="/tools/ai-domain-name-generator" className="rounded-lg px-3 py-2 text-violet-300 hover:bg-white/10">Generator</Link><span aria-current="page" className="rounded-lg bg-orange-500/15 px-3 py-2 text-orange-300">WHOIS research</span></nav>
  <p role="status" className="mx-auto mt-5 max-w-3xl text-center text-sm text-zinc-400">{message}</p>
