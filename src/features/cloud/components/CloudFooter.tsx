@@ -41,6 +41,7 @@ const services: FooterLinkItem[] = [
     href: "/domains",
     labels: [{ text: "NEW", tone: "new" }],
   },
+  { label: "Domain registration & renewal prices", href: "/domains/pricing/" },
   {
     label: "Shared Web Hosting",
     href: "/hosting",
@@ -134,6 +135,8 @@ const accessHelp: FooterLinkItem[] = [
     href: cloudLinks.opanel,
     labels: [{ text: "PANEL", tone: "secure" }],
   },
+  { label: "Cloud hosting guides", href: "/guides/" },
+  { label: "Knowledge base", href: "/knowledge-base/" },
   { label: "Contact Sales", href: "/contact" },
   {
     label: "Support Center",
