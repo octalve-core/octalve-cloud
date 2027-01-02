@@ -25,7 +25,7 @@ for(const address of urls){
  assert(!tags.some(t=>attr(t,"name")==="robots"&&/noindex/i.test(attr(t,"content")??"")),"public noindex: "+address);
  const image=attr(tags.find(t=>attr(t,"property")==="og:image")??"","content");
  assert(image&&new URL(image).origin===origin,"missing branded Open Graph image: "+address);
- assert(existsSync(join(out,new URL(image).pathname.slice(1))),"missing exported image file: "+image);
+ assert(existsSync(join(out,decodeURIComponent(new URL(image).pathname).slice(1))),"missing exported image file: "+image);
 }
 assert(read("robots.txt").includes(origin+"/sitemap.xml"));
 const home=read("index.html");
